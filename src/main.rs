@@ -36,8 +36,8 @@ fn main_menu(service: &mut Vec<Service>) {
     
         match input.as_str() {
             "1" => add_service(service),
-            "2" => {println!("test2")},
-            "3" => {println!("test3")},
+            "2" => service_list(service),
+            "3" => remove_service(service),
             "4" => {println!("test4")},
             "5" => break,
             _ => println!("invalid number")
@@ -72,19 +72,59 @@ fn service_list(service: &[Service]) {
     }
 
     for (n, s) in service.iter().enumerate() {
-        
+
         let status_mark = match s.status {
-            Some(k) => format!("{k}"),
-            None => "UNKNOW".to_string()
+            Some(true) => "ONLINE",
+            Some(false) => "OFFLIE",
+            None => "UNKNOW"
         };
 
         let rtm_mark = match s.response_time_ms {
-            Some(k) => format!("{k}"),
+            Some(k) => format!("{k} ms"),
             None => "-".to_string()
         };
 
         println!("{}. {} | {} | {} | {}", n+1, s.name, s.url, status_mark, rtm_mark)
     }
+}
+
+fn remove_service(service: &mut Vec<Service>) {
+    clear();
+    if service.is_empty() {
+        println!("Service  list is empty");
+        return;
+    }
+
+    service_list(service);
+    
+    let Some(rm) = user_input("Choose service for remove:\n>> ") else { return; };
+
+    let Ok(num) = rm.parse::<usize>() else {
+        println!("Invalid number.");
+        return;
+    };
+
+    let Some(idx) = num.checked_sub(1) else {
+        println!("Invalid number.");
+        return;
+    };
+
+    let len = service.len();
+
+    if idx >= len {
+        println!("Invalid number");
+        return;
+    }
+
+    service.remove(idx);
+    clear();
+    
+    if service.is_empty() {
+        println!("Service is empty");
+        return;
+    } 
+
+    service_list(service);
 }
 
 fn main() {
