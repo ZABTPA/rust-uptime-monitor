@@ -4,18 +4,18 @@ struct Service {
     name: String,
     url: String,
     status: Option<bool>,
-    response_timer_ms: Option<u128>,
+    response_time_ms: Option<u128>,
 }
 
 impl Service {
     fn new(name: String, url: String,) -> Self {
-        Self { name, url, status: None, response_timer_ms: None }
+        Self { name, url, status: None, response_time_ms: None }
     }
 }
 
 //clear screen
 fn clear() {
-    clearscreen::clear().expect("screen acnt be cleared")
+    clearscreen::clear().expect("screen cant be cleared")
 }
 
 //user_inupt
@@ -34,7 +34,7 @@ fn main_menu() {
         println!("=== UPTIME MONITOR ===\n");
         let Some(input) = user_input("1) Add service\n2) List services\n3) Remove service\n4) Check services\n5) Exit\n\n>> ") else { return; };
     
-        match input.to_lowercase().as_str() {
+        match input.as_str() {
             "1" => {println!("test1")},
             "2" => {println!("test2")},
             "3" => {println!("test3")},
