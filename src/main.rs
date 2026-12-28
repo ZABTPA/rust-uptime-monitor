@@ -64,6 +64,29 @@ fn add_service(service: &mut Vec<Service>) {
     service.push(Service::new(name, url));
 }
 
+fn service_list(service: &[Service]) {
+    clear();
+    if service.is_empty() {
+        println!("Service list is empty");
+        return;
+    }
+
+    for (n, s) in service.iter().enumerate() {
+        
+        let status_mark = match s.status {
+            Some(k) => format!("{k}"),
+            None => "UNKNOW".to_string()
+        };
+
+        let rtm_mark = match s.response_time_ms {
+            Some(k) => format!("{k}"),
+            None => "-".to_string()
+        };
+
+        println!("{}. {} | {} | {} | {}", n+1, s.name, s.url, status_mark, rtm_mark)
+    }
+}
+
 fn main() {
     let mut service: Vec<Service> = Vec::new();
     main_menu(&mut service);
