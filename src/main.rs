@@ -29,13 +29,13 @@ fn user_input(prompt: &str) -> Option<String> {
     }
 }
 
-fn main_menu() {
+fn main_menu(service: &mut Vec<Service>) {
     loop {
-        println!("=== UPTIME MONITOR ===\n");
+        println!("\n=== UPTIME MONITOR ===\n");
         let Some(input) = user_input("1) Add service\n2) List services\n3) Remove service\n4) Check services\n5) Exit\n\n>> ") else { return; };
     
         match input.as_str() {
-            "1" => {println!("test1")},
+            "1" => add_service(service),
             "2" => {println!("test2")},
             "3" => {println!("test3")},
             "4" => {println!("test4")},
@@ -45,6 +45,26 @@ fn main_menu() {
     }
 }
 
+fn add_service(service: &mut Vec<Service>) {
+    clear();
+    let Some(url) = user_input("Enter URL of service:\n>> ") else { return; };
+
+    if url.is_empty() {
+        println!("URL cant be empty.\n");
+        return;
+    }
+
+    let Some(name) = user_input("\nEnter name of service:\n>> ") else { return; };
+
+    if name.is_empty() {
+        println!("name of servece cant be empty.\n");
+        return;
+    }
+
+    service.push(Service::new(name, url));
+}
+
 fn main() {
-    main_menu();
+    let mut service: Vec<Service> = Vec::new();
+    main_menu(&mut service);
 }
