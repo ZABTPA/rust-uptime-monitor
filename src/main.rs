@@ -1,6 +1,7 @@
 use std::{io::{self, Write}};
 use reqwest::blocking::Client;
 use std::time::{Duration, Instant};
+use reqwest::Url;
 
 enum ServiceStatus {
     Unknown,
@@ -30,7 +31,7 @@ fn clear() {
     clearscreen::clear().expect("screen cant be cleared")
 }
 
-//user_inupt
+//user_input
 fn user_input(prompt: &str) -> Option<String> {
     print!("{prompt}");
     io::stdout().flush().ok()?;
@@ -59,17 +60,36 @@ fn main_menu(service: &mut Vec<Service>) {
 
 fn add_service(service: &mut Vec<Service>) {
     clear();
-    let Some(url) = user_input("Enter URL of service:\n>> ") else { return; };
+    let  Some( mut url) = user_input("Enter URL of service:\n>> ") else { return; };
 
     if url.is_empty() {
         println!("URL cant be empty.\n");
         return;
     }
 
+    if !url.contains("://") {
+        url = format!("https://{url}")
+    }
+
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        println!("Invalid protocol");
+        return;
+    }
+
+    let Ok(parsed_url) = Url::parse(&url) else {
+        println!("Invalid URL");
+        return;
+    };
+// Url::parse() — разбирает строку на составляющие URL.
+// Возвращает Result<Url, ParseError>.
+// Не отправляет сетевой запрос и не проверяет существование домена.
+
+    let url = parsed_url.to_string();
+
     let Some(name) = user_input("\nEnter name of service:\n>> ") else { return; };
 
     if name.is_empty() {
-        println!("name of servece cant be empty.\n");
+        println!("name of service cant be empty.\n");
         return;
     }
 
@@ -87,7 +107,7 @@ fn service_list(service: &[Service]) {
 
         let status_mark = match s.status {
             ServiceStatus::Online => "ONLINE",
-            ServiceStatus::Unhealthy => "UNLEATHY",
+            ServiceStatus::Unhealthy => "UNHEALTHY",
             ServiceStatus::Offline => "OFFLINE",
             ServiceStatus::Unknown => "UNKNOWN"
         };
@@ -155,7 +175,7 @@ fn check_services(service: &mut Vec<Service>) {
     let client = Client::builder()
         .timeout(Duration::from_secs(5))
         .build()
-        .expect("failed toget HTTP");
+        .expect("Failed to create HTTP client");
 
     for s in service.iter_mut() {
         let start = Instant::now();
@@ -166,16 +186,16 @@ fn check_services(service: &mut Vec<Service>) {
             Ok(res) => {
                 if res.status().is_success() {
                     s.status = ServiceStatus::Online;
-                    s.http_code = Some(res.status().as_u16());
-                    s.response_time_ms = Some(finish.as_millis());
                 } else {
                     s.status = ServiceStatus::Unhealthy;
-                    s.http_code = Some(res.status().as_u16());
-                    s.response_time_ms = Some(finish.as_millis());
                 }
+
+                s.http_code = Some(res.status().as_u16());
+                s.response_time_ms = Some(finish.as_millis());
             }
             Err(_) => {
                 s.status = ServiceStatus::Offline;
+                s.http_code = None;
                 s.response_time_ms = None;
             }
         }
