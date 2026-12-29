@@ -1,6 +1,6 @@
-use std::{io::{self, Write}, time::Instant};
+use std::{io::{self, Write}};
 use reqwest::blocking::Client;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 enum ServiceStatus {
     Unknown,
@@ -14,13 +14,14 @@ struct Service {
     name: String,
     url: String,
     status: ServiceStatus,
+    http_code: Option<u16>,
     response_time_ms: Option<u128>,
 }
 
 
 impl Service {
     fn new(name: String, url: String,) -> Self {
-        Self { name, url, status: ServiceStatus::Unknown, response_time_ms: None}
+        Self { name, url, status: ServiceStatus::Unknown, http_code: None, response_time_ms: None}
     }
 }
 
@@ -96,7 +97,12 @@ fn service_list(service: &[Service]) {
             None => "-".to_string()
         };
 
-        println!("{}. {} | {} | {} | {}", n+1, s.name, s.url, status_mark, rtm_mark)
+        let code_mark = match s.http_code {
+            Some(k) => format!{"{k}"},
+            None => "HTTP-code not found".to_string()
+        };
+
+        println!("{}. {} | {} | {} | {} | {}", n+1, s.name, s.url, code_mark, status_mark, rtm_mark)
     }
 }
 
@@ -160,9 +166,11 @@ fn check_services(service: &mut Vec<Service>) {
             Ok(res) => {
                 if res.status().is_success() {
                     s.status = ServiceStatus::Online;
+                    s.http_code = Some(res.status().as_u16());
                     s.response_time_ms = Some(finish.as_millis());
                 } else {
                     s.status = ServiceStatus::Unhealthy;
+                    s.http_code = Some(res.status().as_u16());
                     s.response_time_ms = Some(finish.as_millis());
                 }
             }
