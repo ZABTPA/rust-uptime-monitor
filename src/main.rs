@@ -2,17 +2,25 @@ use std::{io::{self, Write}, time::Instant};
 use reqwest::blocking::Client;
 use std::time::Duration;
 
+enum ServiceStatus {
+    Unknown,
+    Online,
+    Unhealthy,
+    Offline,
+}
+
+
 struct Service {
     name: String,
     url: String,
-    status: Option<bool>,
+    status: ServiceStatus,
     response_time_ms: Option<u128>,
 }
 
 
 impl Service {
-    fn new(name: String, url: String) -> Self {
-        Self { name, url, status: None, response_time_ms: None}
+    fn new(name: String, url: String,) -> Self {
+        Self { name, url, status: ServiceStatus::Unknown, response_time_ms: None}
     }
 }
 
@@ -77,9 +85,10 @@ fn service_list(service: &[Service]) {
     for (n, s) in service.iter().enumerate() {
 
         let status_mark = match s.status {
-            Some(true) => "ONLINE",
-            Some(false) => "OFFLINE",
-            None => "UNKNOWN"
+            ServiceStatus::Online => "ONLINE",
+            ServiceStatus::Unhealthy => "UNLEATHY",
+            ServiceStatus::Offline => "OFFLINE",
+            ServiceStatus::Unknown => "UNKNOWN"
         };
 
         let rtm_mark = match s.response_time_ms {
@@ -150,15 +159,15 @@ fn check_services(service: &mut Vec<Service>) {
         match response {
             Ok(res) => {
                 if res.status().is_success() {
-                    s.status = Some(true);
+                    s.status = ServiceStatus::Online;
                     s.response_time_ms = Some(finish.as_millis());
                 } else {
-                    s.status = Some(false);
+                    s.status = ServiceStatus::Unhealthy;
                     s.response_time_ms = Some(finish.as_millis());
                 }
             }
             Err(_) => {
-                s.status = Some(false);
+                s.status = ServiceStatus::Offline;
                 s.response_time_ms = None;
             }
         }
