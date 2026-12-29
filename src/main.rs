@@ -1,4 +1,6 @@
-use std::io::{self, Write};
+use std::{io::{self, Write}, time::Instant};
+use reqwest::blocking::Client;
+use std::time::Duration;
 
 struct Service {
     name: String,
@@ -7,9 +9,10 @@ struct Service {
     response_time_ms: Option<u128>,
 }
 
+
 impl Service {
-    fn new(name: String, url: String,) -> Self {
-        Self { name, url, status: None, response_time_ms: None }
+    fn new(name: String, url: String) -> Self {
+        Self { name, url, status: None, response_time_ms: None}
     }
 }
 
@@ -38,7 +41,7 @@ fn main_menu(service: &mut Vec<Service>) {
             "1" => add_service(service),
             "2" => service_list(service),
             "3" => remove_service(service),
-            "4" => {println!("test4")},
+            "4" => check_services(service),
             "5" => break,
             _ => println!("invalid number")
         }
@@ -75,8 +78,8 @@ fn service_list(service: &[Service]) {
 
         let status_mark = match s.status {
             Some(true) => "ONLINE",
-            Some(false) => "OFFLIE",
-            None => "UNKNOW"
+            Some(false) => "OFFLINE",
+            None => "UNKNOWN"
         };
 
         let rtm_mark = match s.response_time_ms {
@@ -125,6 +128,43 @@ fn remove_service(service: &mut Vec<Service>) {
     } 
 
     service_list(service);
+}
+
+fn check_services(service: &mut Vec<Service>) {
+    clear();
+    if service.is_empty() {
+        println!("service list is empty");
+        return;
+    }
+
+    let client = Client::builder()
+        .timeout(Duration::from_secs(5))
+        .build()
+        .expect("failed toget HTTP");
+
+    for s in service.iter_mut() {
+        let start = Instant::now();
+        let response = client.get(s.url.as_str()).send();
+        let finish = start.elapsed();
+
+        match response {
+            Ok(res) => {
+                if res.status().is_success() {
+                    s.status = Some(true);
+                    s.response_time_ms = Some(finish.as_millis());
+                } else {
+                    s.status = Some(false);
+                    s.response_time_ms = Some(finish.as_millis());
+                }
+            }
+            Err(_) => {
+                s.status = Some(false);
+                s.response_time_ms = None;
+            }
+        }
+    }
+    service_list(service);
+
 }
 
 fn main() {
