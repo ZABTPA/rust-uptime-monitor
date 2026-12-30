@@ -1,10 +1,9 @@
 use crate::models::{Service, ServiceStatus};
-use crate::utils::{clear};
-use crate::services::{service_list};
+use crate::services::service_list;
+use crate::utils::clear;
 
 use reqwest::blocking::Client;
 use std::time::{Duration, Instant};
-
 
 pub fn check_services(service: &mut Vec<Service>) {
     clear();
@@ -42,5 +41,4 @@ pub fn check_services(service: &mut Vec<Service>) {
         }
     }
     service_list(service);
-
 }

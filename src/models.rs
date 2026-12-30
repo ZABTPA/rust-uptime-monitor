@@ -14,7 +14,13 @@ pub struct Service {
 }
 
 impl Service {
-    pub fn new(name: String, url: String,) -> Self {
-        Self { name, url, status: ServiceStatus::Unknown, http_code: None, response_time_ms: None}
+    pub fn new(name: String, url: String) -> Self {
+        Self {
+            name,
+            url,
+            status: ServiceStatus::Unknown,
+            http_code: None,
+            response_time_ms: None,
+        }
     }
 }

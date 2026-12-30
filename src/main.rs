@@ -1,13 +1,11 @@
 mod models;
-use models::{Service};
-mod utils;
-mod services;
+use models::Service;
 mod monitor;
+mod services;
+mod utils;
 
 mod menu;
 use menu::main_menu;
-
-
 
 fn main() {
     let mut service: Vec<Service> = Vec::new();

@@ -12,6 +12,6 @@ pub fn user_input(prompt: &str) -> Option<String> {
     let mut buf = String::new();
     match io::stdin().read_line(&mut buf) {
         Ok(0) | Err(_) => None,
-        Ok(_) => Some(buf.trim().to_string())
+        Ok(_) => Some(buf.trim().to_string()),
     }
 }
