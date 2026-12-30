@@ -1,3 +1,5 @@
+use serde::{Serialize, Deserialize};
+
 pub enum ServiceStatus {
     Unknown,
     Online,
@@ -11,6 +13,12 @@ pub struct Service {
     pub status: ServiceStatus,
     pub http_code: Option<u16>,
     pub response_time_ms: Option<u128>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct ServiceConfig {
+    pub name: String,
+    pub url: String
 }
 
 impl Service {

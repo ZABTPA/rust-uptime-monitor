@@ -5,6 +5,7 @@ use crate::utils::user_input;
 
 pub fn main_menu(service: &mut Vec<Service>) {
     loop {
+        check_services(service);
         println!("\n=== UPTIME MONITOR ===\n");
         let Some(input) = user_input(
             "1) Add service\n2) List services\n3) Remove service\n4) Check services\n5) Exit\n\n>> ",

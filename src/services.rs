@@ -1,5 +1,6 @@
 use crate::models::{Service, ServiceStatus};
 use crate::utils::{clear, user_input};
+use crate::storage::save_service;
 use reqwest::Url;
 
 pub fn add_service(service: &mut Vec<Service>) {
@@ -42,6 +43,7 @@ pub fn add_service(service: &mut Vec<Service>) {
     }
 
     service.push(Service::new(name, url));
+    save_service(service);
 }
 
 pub fn remove_service(service: &mut Vec<Service>) {
@@ -54,15 +56,18 @@ pub fn remove_service(service: &mut Vec<Service>) {
     service_list(service);
 
     let Some(rm) = user_input("Choose service for remove:\n>> ") else {
+        clear();
         return;
     };
 
     let Ok(num) = rm.parse::<usize>() else {
+        clear();
         println!("Invalid number.");
         return;
     };
 
     let Some(idx) = num.checked_sub(1) else {
+        clear();
         println!("Invalid number.");
         return;
     };
@@ -70,14 +75,17 @@ pub fn remove_service(service: &mut Vec<Service>) {
     let len = service.len();
 
     if idx >= len {
+        clear();
         println!("Invalid number");
         return;
     }
 
     service.remove(idx);
+    save_service(service);
     clear();
 
     if service.is_empty() {
+        clear();
         println!("Service is empty");
         return;
     }
