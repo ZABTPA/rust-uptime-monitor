@@ -1,4 +1,5 @@
 use crate::models::{Service, ServiceConfig};
+use std::io::ErrorKind;
 use std::{env, fs};
 use std::path::PathBuf;
 
@@ -29,33 +30,35 @@ pub fn save_service(service: &[Service]) {
     }
 }
 
-pub fn load_services() -> Vec<Service> {
+pub fn load_services() -> Result<Vec<Service>, String> {
     //Создаём пустой вектор который собираемся вернуть
     let mut services: Vec<Service> = Vec::new();
 
     //чтение и проверка на наличие файла
     //файла нет - ретёрн с пустым вектором
     //извлекаем строку из Result
-    let Ok(content) = fs::read_to_string(config_path()) else {
-        println!("file not found");
-        return vec![];
+    let content = fs::read_to_string(config_path());
+
+    let json = match content {
+        Ok(n) => n,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(vec![]),
+        Err(e) => return Err(e.to_string())
     };
 
     //извлекаем вектор из Result
     //парсим в Вектор СервисКонфиг 
-    let Ok(deser) = serde_json::from_str::<Vec<ServiceConfig>>(&content) else {
-        println!("SOMETHING WRING I DONT GIVE A FUCK");
-        return vec![];
+    let Ok(config) = serde_json::from_str::<Vec<ServiceConfig>>(&json) else {
+        return Err("fuck fucking fuck".to_string());
     };
 
     //Перебираем вектор 
-    for i in deser {
+    for i in config {
         let a = Service::new(i.name, i.url);
         services.push(a);
     };
 
     //возвращаем вектор
-    services
+    Ok(services)
 }
 
 fn config_path() -> PathBuf{

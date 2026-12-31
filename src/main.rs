@@ -10,6 +10,13 @@ mod menu;
 use menu::main_menu;
 
 fn main() {
-    let mut service: Vec<Service> = load_services();
+    let mut service = match load_services() {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("Failed to load services: {e}");
+            return;
+        }
+    };
+
     main_menu(&mut service);
 }
