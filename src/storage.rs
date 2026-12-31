@@ -1,5 +1,6 @@
 use crate::models::{Service, ServiceConfig};
-use std::fs;
+use std::{env, fs};
+use std::path::PathBuf;
 
 pub fn save_service(service: &[Service]) {
     let mut configs: Vec<ServiceConfig> = Vec::new();
@@ -23,7 +24,7 @@ pub fn save_service(service: &[Service]) {
     };
 
     //записываем её в service.json вместе с обработкой и выводом ошибки
-    if let Err(e) = fs::write("service.json", json) {
+    if let Err(e) = fs::write(config_path(), json) {
         println!("Failed to save services: {e}");
     }
 }
@@ -35,7 +36,7 @@ pub fn load_services() -> Vec<Service> {
     //чтение и проверка на наличие файла
     //файла нет - ретёрн с пустым вектором
     //извлекаем строку из Result
-    let Ok(content) = fs::read_to_string("service.json") else {
+    let Ok(content) = fs::read_to_string(config_path()) else {
         println!("file not found");
         return vec![];
     };
@@ -55,4 +56,19 @@ pub fn load_services() -> Vec<Service> {
 
     //возвращаем вектор
     services
+}
+
+fn config_path() -> PathBuf{
+    //находим путь к localappdata
+    //Получаем String
+    let appdata = env::var("LOCALAPPDATA").expect("LOCALAPPDATA is not available");
+    
+    //Создаём директорию UptimeMonitor в localappdata
+    let path = PathBuf::from(&appdata).join("UptimeMonitor");
+    fs::create_dir_all(&path).expect("failed to create derictorie");
+
+    //в директории UptimeMonitor формируем путь к service.json
+    let serv = path.join("service.json");
+
+    serv
 }
