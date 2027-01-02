@@ -3,8 +3,10 @@ use std::io::ErrorKind;
 use std::{env, fs};
 use std::path::PathBuf;
 
-pub fn save_service(service: &[Service]) {
+pub fn save_service(service: &[Service]) -> Result<(), String> {
     let mut configs: Vec<ServiceConfig> = Vec::new();
+
+    let path = config_path()?;
 
     //Перебераем Сервисы
     for u in service.iter() {
@@ -19,25 +21,24 @@ pub fn save_service(service: &[Service]) {
     }
 
     //Вытаскиваем строку из configs
-    let Ok(json) = serde_json::to_string_pretty(&configs) else {
-        println!("fail to write");
-        return;
-    };
+    let json = serde_json::to_string_pretty(&configs).map_err(|e|e.to_string())?;
 
     //записываем её в service.json вместе с обработкой и выводом ошибки
-    if let Err(e) = fs::write(config_path(), json) {
-        println!("Failed to save services: {e}");
-    }
+    fs::write(path, json).map_err(|e|e.to_string())?;
+
+    Ok(())
 }
 
 pub fn load_services() -> Result<Vec<Service>, String> {
     //Создаём пустой вектор который собираемся вернуть
     let mut services: Vec<Service> = Vec::new();
 
+    let path = config_path()?;
+
     //чтение и проверка на наличие файла
     //файла нет - ретёрн с пустым вектором
     //извлекаем строку из Result
-    let content = fs::read_to_string(config_path());
+    let content = fs::read_to_string(path);
 
     let json = match content {
         Ok(n) => n,
@@ -61,17 +62,17 @@ pub fn load_services() -> Result<Vec<Service>, String> {
     Ok(services)
 }
 
-fn config_path() -> PathBuf{
+fn config_path() -> Result<PathBuf, String>{
     //находим путь к localappdata
     //Получаем String
-    let appdata = env::var("LOCALAPPDATA").expect("LOCALAPPDATA is not available");
+    let appdata = env::var("LOCALAPPDATA").map_err(|e| e.to_string())?;
     
     //Создаём директорию UptimeMonitor в localappdata
     let path = PathBuf::from(&appdata).join("UptimeMonitor");
-    fs::create_dir_all(&path).expect("failed to create derictorie");
+    fs::create_dir_all(&path).map_err(|e| e.to_string())?;
 
     //в директории UptimeMonitor формируем путь к service.json
     let serv = path.join("service.json");
 
-    serv
+    Ok(serv)
 }

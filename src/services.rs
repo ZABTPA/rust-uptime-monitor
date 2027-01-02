@@ -43,7 +43,10 @@ pub fn add_service(service: &mut Vec<Service>) {
     }
 
     service.push(Service::new(name, url));
-    save_service(service);
+    
+    if let Err(e) = save_service(service) {
+        println!("{e}")
+    };
 }
 
 pub fn remove_service(service: &mut Vec<Service>) {
@@ -81,7 +84,11 @@ pub fn remove_service(service: &mut Vec<Service>) {
     }
 
     service.remove(idx);
-    save_service(service);
+    
+    if let Err(e) = save_service(service) {
+        println!("{e}")
+    };
+    
     clear();
 
     if service.is_empty() {
